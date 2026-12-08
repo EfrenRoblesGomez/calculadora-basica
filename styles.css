@@ -1,0 +1,32 @@
+.bg-gradient {
+  min-height: 100vh;
+  background: radial-gradient(circle at top left, #0d6efd30, transparent 40%),
+              radial-gradient(circle at top right, #20c99730, transparent 40%),
+              linear-gradient(135deg, #0b1020 0%, #121a33 50%, #0b1020 100%);
+}
+
+.bg-header {
+  background: linear-gradient(90deg, #0d6efd, #20c997);
+}
+
+.card-glass {
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(10px);
+}
+
+.option-item {
+  cursor: pointer;
+  transition: transform 0.08s ease, background-color 0.15s ease;
+}
+
+.option-item:hover {
+  transform: translateY(-1px);
+}
+
+.option-salir {
+  border: 1px solid rgba(220, 53, 69, 0.25);
+}
+
+.form-label {
+  color: #eaf0ff;
+}
