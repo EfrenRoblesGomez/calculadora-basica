@@ -1,21 +1,30 @@
 <?php
 
 function pedir_valor_numerico($valor) {
-    $valor = trim($valor);
+    $valor = trim((string)$valor);
     $valor = str_replace(',', '.', $valor);
 
     if ($valor === '' || !is_numeric($valor)) {
         return null;
     }
+
     return (float)$valor;
 }
 
-$nombreCompleto = "[Tu Nombre Completo]";
-$gradoGrupo = "[5°J]";
+function formatearNumero($num) {
+    $resultado = number_format((float)$num, 10, '.', '');
+    return rtrim(rtrim($resultado, '0'), '.') ?: '0';
+}
+
+$nombreCompleto = "Efren Alexander Robles Gomez";
+$gradoGrupo = "5°J";
 
 $mensaje = '';
 $resultado = null;
 $operacion = '';
+$n1 = null;
+$n2 = null;
+$opcion = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $opcion = $_POST['opcion'] ?? '';
@@ -27,12 +36,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $operacion = "Salir del Programa";
     } else {
         $operacion = $opcion;
-
         $n1 = pedir_valor_numerico($num1Raw);
         $n2 = pedir_valor_numerico($num2Raw);
 
         if ($n1 === null || $n2 === null) {
-            $mensaje = "Error: Ingresa valores numéricos válidos en los campos 'Número 1' y 'Número 2'.";
+            $mensaje = "Error: Ingresa valores numéricos válidos en ambos campos.";
         } else {
             switch ($opcion) {
                 case 'suma':
@@ -60,7 +68,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     break;
 
                 default:
-                    $mensaje = "Error: Opción no válida.";
+                    $mensaje = "Error: Selecciona una operación válida.";
                     break;
             }
         }
@@ -69,9 +77,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $mensaje = "Acceso no permitido. Vuelve al menú para usar la calculadora.";
 }
 
-function formatearNumero($num) {
-    return rtrim(rtrim(number_format($num, 10, '.', ''), '0'), '.');
-}
+$simbolo = match ($operacion) {
+    'suma' => '+',
+    'resta' => '−',
+    'multiplicacion' => '×',
+    'division' => '÷',
+    default => '',
+};
 ?>
 <!doctype html>
 <html lang="es">
@@ -79,13 +91,11 @@ function formatearNumero($num) {
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Resultados - Calculadora Básica</title>
-
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-
   <link rel="stylesheet" href="styles.css">
 </head>
 <body class="bg-gradient">
-  <div class="container py-4">
+  <main class="container py-4">
     <div class="text-center mb-3">
       <div class="badge text-bg-dark rounded-pill px-3 py-2 shadow-sm">
         Estudiante: <strong><?php echo htmlspecialchars($nombreCompleto); ?></strong> ·
@@ -101,50 +111,40 @@ function formatearNumero($num) {
               Resultado
             </h1>
 
-            <div class="alert alert-info border-0 shadow-sm">
-              <div class="fw-semibold"><?php echo htmlspecialchars($mensaje); ?></div>
+            <div class="alert <?php echo $resultado !== null || $opcion === 'salir' ? 'alert-success' : 'alert-warning'; ?> border-0 shadow-sm">
+              <div class="fw-semibold text-center">
+                <?php echo htmlspecialchars($mensaje); ?>
+              </div>
             </div>
 
             <?php if ($resultado !== null): ?>
               <div class="text-center mt-3">
-                <div class="display-6 fw-bold text-success">
-                  <?php echo htmlspecialchars(formatearNumero($resultado)); ?>
+                <div class="expression text-white-50 mb-2">
+                  <?php echo htmlspecialchars(formatearNumero($n1) . ' ' . $simbolo . ' ' . formatearNumero($n2)); ?>
                 </div>
-                <p class="text-muted mb-0 mt-2">
-                  <?php
-                    if (in_array($operacion, ['suma','resta','multiplicacion','division'])) {
-                        echo "Resultado de la operación.";
-                    }
-                  ?>
-                </p>
+                <div class="display-6 fw-bold text-success">
+                  = <?php echo htmlspecialchars(formatearNumero($resultado)); ?>
+                </div>
               </div>
             <?php endif; ?>
 
             <div class="d-grid gap-2 mt-4">
               <?php if ($opcion === 'salir'): ?>
-                <a href="menu.html" class="btn btn-primary btn-lg shadow">
-                  Volver al Menú
-                </a>
+                <a href="menu.html" class="btn btn-primary btn-lg shadow">Volver al Menú</a>
               <?php else: ?>
-                <a href="menu.html" class="btn btn-outline-light btn-lg">
-                  Realizar otra operación
-                </a>
+                <a href="menu.html" class="btn btn-outline-light btn-lg">Realizar otra operación</a>
               <?php endif; ?>
             </div>
-
           </div>
         </div>
       </div>
     </div>
 
     <div class="text-center mt-4">
-      <img
-        src="https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=1200&q=60"
-        alt="Ilustración de programación"
-        class="rounded-4 shadow-sm w-100"
-        style="max-height: 140px; object-fit: cover;"
-      >
+      <img src="https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=1200&q=60"
+           alt="Ilustración de programación" class="rounded-4 shadow-sm w-100"
+           style="max-height: 140px; object-fit: cover;">
     </div>
-  </div>
+  </main>
 </body>
 </html>
